@@ -81,3 +81,15 @@ To run this workflow in your own n8n instance, you will need:
 
 5. **Customize Search Filters**
    - Open the **Filter** node to adjust the regex keywords for job titles, target cities, and excluded seniority levels to match your profile.
+
+## Tech Stack
+- **Workflow Automation:** n8n
+- **AI / LLM:** Google Gemini (`gemini-3.5-flash-lite`)
+- **Job Sources:** Arbeitnow API & Himalayas API
+- **PDF Generation:** Gotenberg (HTML to PDF)
+- **Database & Logging:** Google Sheets
+- **Notifications:** SMTP Email
+
+## Security & Privacy
+- **No Hardcoded Secrets:** All API keys, OAuth credentials, and SMTP details are managed via n8n's built-in credential store and removed from the exported JSON template.
+- **Local Document Processing:** Resumes and generated cover letters are processed locally on the host machine and are excluded from this repository.    
