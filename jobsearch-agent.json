@@ -1,0 +1,1384 @@
+{
+  "name": "Jobsuche agent Github",
+  "nodes": [
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        1552,
+        128
+      ],
+      "id": "bd75223b-589a-4933-b404-e0ad6e7178b6",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "maxItems": 500
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        224
+      ],
+      "id": "88df3922-6eb4-45c8-8c27-3fae3fdf5d4b",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        3312,
+        416
+      ],
+      "id": "eec8a16c-f892-4e68-b5f2-07cf7c9657bc",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YOUR_GEMINI_CREDENTIAL_ID",
+          "name": "Google Gemini API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "22cd61ee-f2c0-44ac-96a6-5720ec15ad1c",
+              "leftValue": "={{ $json.title.toLowerCase() }}",
+              "rightValue": "project|projekt|product|produkt|scrum|agile|process|prozess|change|consultant|berater|manager|coordinator|koordinator|wirtschaftsingenieur|operations|business analyst|it-projekt|junior",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "556c949f-df7d-46a4-8b43-8982b9e559b0",
+              "leftValue": "={{ ($json.location || '').toLowerCase() }}",
+              "rightValue": "germany|deutschland|münchen|munich|berlin|hamburg|frankfurt|köln|cologne|stuttgart|düsseldorf|leipzig|dortmund|essen|bremen|dresden|hannover|nürnberg|nuremberg|duisburg|bochum|wuppertal|bielefeld|bonn|münster|karlsruhe|mannheim|augsburg|wiesbaden|aachen|ingolstadt|regensburg|wolfsburg|ulm|freiburg|mainz|kiel|lübeck|erfurt|rostock|kassel|heidelberg|darmstadt|potsdam|erlangen|fürth|würzburg",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "94c89ca4-aa68-4393-99e4-3775972ec65b",
+              "leftValue": "={{ $json.title.toLowerCase() }}",
+              "rightValue": "\\b(senior|sr\\.|lead|principal|head of|director|vp|staff|intern|praktikum|werkstudent|working student)\\b",
+              "operator": {
+                "type": "string",
+                "operation": "notRegex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        2096,
+        224
+      ],
+      "id": "530c5cb7-48ac-4306-9cef-3deac5c6eb4d",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "fromEmail": "sender@example.com",
+        "toEmail": "recipient@example.com",
+        "subject": "=Match ({{ $json.match_score }}%): {{ $json.job_titel }} hos {{ $json.firma }}",
+        "emailFormat": "text",
+        "text": "=Nyt top-match fundet ({{ $json.match_score }}%)!\n\nStilling: {{ $json.job_titel }}\nFirma: {{ $json.firma }} ({{ $json.by }})\nSprog: {{ $json.sprog }}\nDirekte link til ansøgning: {{ $json.ansognings_link }}\n\nAI-begrundelse:\n{{ $json.begrundelse }}\n\n--- KLAR ANSØGNING ---\n\n{{ $json.ansogning }}\n",
+        "options": {
+          "fileAttachments": "data"
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        5344,
+        208
+      ],
+      "id": "6cf79721-eb67-4775-b21b-c745d1c9c36b",
+      "name": "Send an Email",
+      "webhookId": "00000000-0000-0000-0000-000000000000",
+      "credentials": {
+        "smtp": {
+          "id": "YOUR_SMTP_CREDENTIAL_ID",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f881df97-1441-4234-aaf4-7ff03e4fc808",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "1059fc67-fa35-43b0-8187-36d61f1e6877",
+              "name": "company_name",
+              "value": "={{ $json.companyName }}",
+              "type": "string"
+            },
+            {
+              "id": "3a405142-abc5-427c-8500-97c2d2a3ff13",
+              "name": "location",
+              "value": "={{ $json.locationRestrictions || 'Remote' }}",
+              "type": "string"
+            },
+            {
+              "id": "ee27099c-a3b2-47a2-b5ba-b84cd513b5af",
+              "name": "description",
+              "value": "={{ $json.description }}",
+              "type": "string"
+            },
+            {
+              "id": "218ca5c5-d3a0-485c-9c6f-6a630c9d9a00",
+              "name": "url",
+              "value": "={{ $json.applicationLink || $json.guid }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1648,
+        320
+      ],
+      "id": "389827f4-194c-4f71-8cc1-6a4fbe382003",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2544,
+        224
+      ],
+      "id": "b05c8e8f-d596-41c5-98f5-839e9c0170e8",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        4240,
+        416
+      ],
+      "id": "07f8aa8f-8530-4da9-b8e1-23c52eedc8e5",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YOUR_GEMINI_CREDENTIAL_ID",
+          "name": "Google Gemini API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/CV_English.pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        304,
+        224
+      ],
+      "id": "4c3e1349-47f4-4cb1-b9ab-087b68ce1593",
+      "name": "Read EN CV"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        224
+      ],
+      "id": "1a76a182-68b2-4f90-98d1-d05fdd1b7cba",
+      "name": "Extract DE CV"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/Lebenslauf_Deutsch.pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        -144,
+        224
+      ],
+      "id": "5001d25f-1580-4e5a-8d4d-16431f8e6aee",
+      "name": "Read DE CV"
+    },
+    {
+      "parameters": {
+        "content": "Section 1\n\nData collection",
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        176,
+        -48
+      ],
+      "id": "9d5796eb-dfa0-4d14-b753-b69953a750d1",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtMinute": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -784,
+        224
+      ],
+      "id": "5a0f04fa-e977-4e1c-a19d-d928eb806980",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        528,
+        224
+      ],
+      "id": "df6fd0db-7650-4384-979f-adce1dfb8b5d",
+      "name": "Extract EN CV"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/Anlagen.pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        752,
+        224
+      ],
+      "id": "04166141-d67e-442e-9422-c41183f2ab78",
+      "name": "Read Additional Files"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        976,
+        224
+      ],
+      "id": "82677acd-3594-4229-883d-975c38cd0ec2",
+      "name": "Extract from Additional Files"
+    },
+    {
+      "parameters": {
+        "url": "https://himalayas.app/jobs/api",
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "cursor",
+                    "value": "={{ $response.body.nextCursor }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.nextCursor }}",
+              "limitPagesFetched": true,
+              "maxRequests": 50
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1200,
+        320
+      ],
+      "id": "5670f54e-5c15-4f91-b008-bf846c186a33",
+      "name": "Get job post from Himalayas"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        1872,
+        224
+      ],
+      "id": "c9c87bf2-08d4-4821-aaf2-55c730e5f0df",
+      "name": "Merge Joblistings"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "17e046de-f4cc-49db-add8-29c2c372bd2a",
+              "leftValue": "={{ [...$('Get All Existing Jobs score under 75').all().map(item => item.json.job_id || item.json.url), ...$('Get All Existing Jobs score over 75').all().map(item => item.json.job_id || item.json.url)].includes($json.url) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2768,
+        224
+      ],
+      "id": "11b4399c-d65c-40f0-9d69-ff253d1679f0",
+      "name": "Is Job new"
+    },
+    {
+      "parameters": {
+        "amount": 25
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        2992,
+        208
+      ],
+      "id": "ff151202-98c1-4086-aa33-cd7b5b0de4a5",
+      "name": "Buffer before analysis",
+      "webhookId": "00000000-0000-0000-0000-000000000000"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an experienced German career advisor and recruitment expert.\nCompare the job posting below with the candidate's resume.\n\nCANDIDATE'S RESUME:\n{{ $('Extract DE CV').first().json.text }}\n\nJOB POSTING:\nTitle: {{ $('Loop Over Items').item.json.title || 'Unknown Title' }}\nCompany: {{ $('Loop Over Items').item.json.company_name || 'Unknown Company' }}\nLocation: {{ $('Loop Over Items').item.json.location || 'Germany' }}\nDescription: {{ $('Loop Over Items').item.json.description || 'No description provided' }}\n\nIMPORTANT EVALUATION RULES:\n- The candidate is willing to relocate and open to positions across ALL of Germany (all German cities). NEVER deduct points due to geographic location or commuting distance within Germany.\n- Evaluate the candidate objectively based on their technical skills, project management experience, certifications, and academic background shown in the resume.\n\nTASK:\n1. Rate the candidate's match for the position from 0 to 100 based on skills, experience, certifications, and education.\n2. If the score is 75 or higher, write a professional, persuasive cover letter (an \"Anschreiben\" in German if the job posting is in German, otherwise a Cover Letter in English). Highlight relevant experience, certifications, and academic qualifications from the resume. If the score is below 75, write \"No match\".\n\nRespond ONLY in raw JSON format without markdown code blocks:\n{\n  \"match_score\": 0,\n  \"sprog\": \"DE or EN\",\n  \"begrundelse\": \"Brief explanation in English\",\n  \"cover_letter\": \"The full cover letter text or 'No match'\"\n}",
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        3216,
+        208
+      ],
+      "id": "172f7cea-798e-4e91-b654-147288563b39",
+      "name": "Job scoring"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawText = $input.item.json.text.replace(/```json|```/g, '').trim();\nconst parsed = JSON.parse(rawText);\nconst jobData = $('Loop Over Items').item.json;\n\nreturn {\n  ...parsed,\n  job_titel: jobData.title,\n  firma: jobData.company_name,\n  by: jobData.location,\n  ansognings_link: jobData.url\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3568,
+        208
+      ],
+      "id": "31a4dfdc-3114-47cf-b0cf-965b05e2ecc0",
+      "name": "Job score to text"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "bf21632a-9743-48f1-b653-820ae3e5ae66",
+              "leftValue": "={{ $json.match_score }}",
+              "rightValue": 75,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        3792,
+        208
+      ],
+      "id": "e9bc0195-367f-4644-975d-a23d33e5a6c1",
+      "name": "Is Jobscore above 75?"
+    },
+    {
+      "parameters": {
+        "amount": 8
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        4016,
+        208
+      ],
+      "id": "2092d0ad-035c-4d06-916b-c8f7e00af053",
+      "name": "Buffer before application",
+      "webhookId": "00000000-0000-0000-0000-000000000000"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an experienced German career advisor and recruitment expert. Write a sharp, persuasive, and tailored cover letter for the position below.\n\nCANDIDATE'S DOCUMENTS:\nCANDIDATE'S GERMAN RESUME (LEBENSLAUF):\n{{ $('Extract DE CV').first().json.text }}\n\nCANDIDATE'S ENGLISH RESUME:\n{{ $('Extract EN CV').first().json.text }}\n\nCANDIDATE'S ADDITIONAL ATTACHMENTS (CERTIFICATES, REFERENCES & DIPLOMAS):\n{{ $('Extract from Additional Files').first().json.text }}\n\nJOB POSTING:\nTitle: {{ $('Is Jobscore above 75?').item.json.job_titel }}\nCompany: {{ $('Is Jobscore above 75?').item.json.firma }}\nLocation: {{ $('Is Jobscore above 75?').item.json.by }}\nDescription: {{ $('Loop Over Items').item.json.description || 'No description provided' }}\n\nLANGUAGE & FORMATTING RULES:\n1. LANGUAGE: Check the language of the job posting. If the job posting is in German, write the entire application as a classic German \"Anschreiben\" (opening with \"Sehr geehrte Damen und Herren,\" and closing with \"Mit freundlichen Grüßen\"). If the job posting is in English, write a sharp English \"Cover Letter\" (opening with \"Dear Hiring Team,\" and closing with \"Best regards,\").\n2. LETTERHEAD: Start at the top with the candidate's contact information extracted from the resume (Full Name, address/city, phone number, email), followed by the current date, the company name and city, and a clear subject line containing the full job title.\n3. CONTENT: Connect the candidate's specific background directly to the job requirements—highlight relevant academic qualifications, hands-on industry experience, project management methodologies, certifications, and analytical strengths from the uploaded documents.\n4. LENGTH & TONE: Maximum 1 A4 page (approx. 300–400 words in the main body). Professional, confident, and specific without clichés.\n5. PLAIN TEXT ONLY: Respond EXCLUSIVELY with the cover letter text itself. Do NOT include any introductory text (\"Here is your cover letter...\"), NO concluding remarks, and do NOT use any markdown formatting such as **, ##, or *.\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        4240,
+        208
+      ],
+      "id": "8ce2ca2b-81f8-4a82-b653-9c5c3c192bec",
+      "name": "Job application"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputData = $input.item.json;\nconst text = inputData.text || inputData.response || inputData.output || 'FEJL: Ingen tekst modtaget fra Anschreiben-noden';\nconst jobInfo = $('Is Jobscore above 75?').item.json;\nconst formattedBody = text.replace(/\\n/g, '<br>');\n\n// Rens virksomhedsnavnet for alle specialtegn og mellemrum\nconst firmaNavn = (jobInfo.firma || 'Unbekannt').replace(/[^a-zA-Z0-9äöüÄÖÜßæøåÆØÅ]/g, '_').replace(/_+/g, '_');\nconst cleanFilePath = `/files/Anschreiben/Anschreiben_${firmaNavn}.pdf`;\n\nconst html = `\n<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<style>\n  body {\n    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;\n    font-size: 10.5pt;\n    line-height: 1.45;\n    color: #1f2937;\n    margin: 2cm 2.2cm;\n  }\n</style>\n</head>\n<body>\n  ${formattedBody}\n</body>\n</html>\n`;\n\nreturn {\n  json: {\n    ...jobInfo,\n    ansogning: text,\n    cleanFilePath: cleanFilePath\n  },\n  binary: {\n    index: {\n      data: Buffer.from(html, 'utf8').toString('base64'),\n      mimeType: 'text/html',\n      fileName: 'index.html'\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4560,
+        208
+      ],
+      "id": "31a35ab4-99b1-4855-859d-a824b1587a6c",
+      "name": "Job application to text"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/forms/chromium/convert/html",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "index"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        4784,
+        208
+      ],
+      "id": "1a2d2cc2-3bbc-4cb6-b37b-716da1c2458f",
+      "name": "Create PDF"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $('Job application to text').item.json.cleanFilePath }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        4992,
+        208
+      ],
+      "id": "9864e5c7-d016-4ea5-b263-bc72bd6b7019",
+      "name": "Save PDF locally"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.item;\nconst firma = ($('Is Jobscore above 75?').item.json.firma || 'Unbekannt').replace(/[^a-zA-Z0-9äöüÄÖÜßæøåÆØÅ]/g, '_').replace(/_+/g, '_');\n\nif (item.binary && item.binary.data) {\n  item.binary.data.fileName = `Anschreiben_${firma}.pdf`;\n}\n\nreturn item;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5168,
+        208
+      ],
+      "id": "7a15de0f-0d6a-44d3-9ec1-183914d402e2",
+      "name": "Compose Email"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Jobagent_Log"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Jobsscore under 75"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Is Jobscore above 75?').item.json.ansognings_link }}",
+            "dato": "={{ $now.format('dd-MM-yyyy') }}",
+            "firma": "={{ $('Is Jobscore above 75?').item.json.firma }}",
+            "job_titel": "={{ $('Is Jobscore above 75?').item.json.job_titel }}",
+            "by": "=• {{ $('Is Jobscore above 75?').item.json.by }}",
+            "match_score": "={{ $('Is Jobscore above 75?').item.json.match_score }}",
+            "url": "={{ $('Is Jobscore above 75?').item.json.ansognings_link }}",
+            "status": "Sprunget over (lavt match)",
+            "begrundelse": "={{ $('Is Jobscore above 75?').item.json.begrundelse }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "dato",
+              "displayName": "dato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "firma",
+              "displayName": "firma",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_titel",
+              "displayName": "job_titel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "by",
+              "displayName": "by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "match_score",
+              "displayName": "match_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "begrundelse",
+              "displayName": "begrundelse",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4016,
+        416
+      ],
+      "id": "713bba6f-f72a-439e-bde3-2b18c78e3510",
+      "name": "Update Sheet - low score",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Jobagent_Log"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 203983912,
+          "mode": "list",
+          "cachedResultName": "Jobscore over 75"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Is Jobscore above 75?').item.json.ansognings_link }}",
+            "dato": "={{ $now.format('dd-MM-yyyy') }}",
+            "firma": "={{ $('Is Jobscore above 75?').item.json.firma }}",
+            "job_titel": "={{ $('Is Jobscore above 75?').item.json.job_titel }}",
+            "by": "=• {{ $('Is Jobscore above 75?').item.json.by }}",
+            "match_score": "={{ $('Is Jobscore above 75?').item.json.match_score }}",
+            "url": "={{ $('Is Jobscore above 75?').item.json.ansognings_link }}",
+            "status": "Anschreiben oprettet",
+            "begrundelse": "={{ $('Is Jobscore above 75?').item.json.begrundelse }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "dato",
+              "displayName": "dato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "firma",
+              "displayName": "firma",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_titel",
+              "displayName": "job_titel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "by",
+              "displayName": "by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "match_score",
+              "displayName": "match_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "begrundelse",
+              "displayName": "begrundelse",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        5536,
+        208
+      ],
+      "id": "281ae293-944f-4408-8553-a0e415608ec3",
+      "name": "Update Sheet - high score",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "jobs",
+        "options": {
+          "disableDotNotation": false
+        }
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        1424,
+        320
+      ],
+      "id": "e7a554f3-2292-4af5-93cb-7931040a03b7",
+      "name": "Split out"
+    },
+    {
+      "parameters": {
+        "url": "https://www.arbeitnow.com/api/job-board-api",
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "page",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ $response.body.data.length === 0 }}"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1264,
+        128
+      ],
+      "id": "328e9890-fc1c-4c10-85ad-ec4a48afb3b0",
+      "name": "Get job post from Arbeitnow"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Jobagent_Log"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Jobsscore under 75"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "url",
+              "lookupValue": "={{ $json.url }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -560,
+        224
+      ],
+      "id": "a451e43e-0c43-4226-b1e2-6c1d2b28384e",
+      "name": "Get All Existing Jobs score under 75",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Jobagent_Log"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 203983912,
+          "mode": "list",
+          "cachedResultName": "Jobscore over 75"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "url",
+              "lookupValue": "={{ $json.url }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -352,
+        224
+      ],
+      "id": "851db9b8-9c80-4d3c-8ea1-45657b156314",
+      "name": "Get All Existing Jobs score over 75",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Merge Joblistings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Job scoring",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge Joblistings",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Is Job new",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an Email": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet - high score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Job application",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read EN CV": {
+      "main": [
+        [
+          {
+            "node": "Extract EN CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract DE CV": {
+      "main": [
+        [
+          {
+            "node": "Read EN CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read DE CV": {
+      "main": [
+        [
+          {
+            "node": "Extract DE CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get All Existing Jobs score under 75",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract EN CV": {
+      "main": [
+        [
+          {
+            "node": "Read Additional Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Additional Files": {
+      "main": [
+        [
+          {
+            "node": "Extract from Additional Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from Additional Files": {
+      "main": [
+        [
+          {
+            "node": "Get job post from Arbeitnow",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get job post from Himalayas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get job post from Himalayas": {
+      "main": [
+        [
+          {
+            "node": "Split out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Joblistings": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Job new": {
+      "main": [
+        [
+          {
+            "node": "Buffer before analysis",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buffer before analysis": {
+      "main": [
+        [
+          {
+            "node": "Job scoring",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job scoring": {
+      "main": [
+        [
+          {
+            "node": "Job score to text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job score to text": {
+      "main": [
+        [
+          {
+            "node": "Is Jobscore above 75?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Jobscore above 75?": {
+      "main": [
+        [
+          {
+            "node": "Buffer before application",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Sheet - low score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buffer before application": {
+      "main": [
+        [
+          {
+            "node": "Job application",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job application": {
+      "main": [
+        [
+          {
+            "node": "Job application to text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job application to text": {
+      "main": [
+        [
+          {
+            "node": "Create PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create PDF": {
+      "main": [
+        [
+          {
+            "node": "Save PDF locally",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save PDF locally": {
+      "main": [
+        [
+          {
+            "node": "Compose Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose Email": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet - low score": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet - high score": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split out": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get job post from Arbeitnow": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Existing Jobs score under 75": {
+      "main": [
+        [
+          {
+            "node": "Get All Existing Jobs score over 75",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Existing Jobs score over 75": {
+      "main": [
+        [
+          {
+            "node": "Read DE CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "00000000-0000-0000-0000-000000000000",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "00000000-0000-0000-0000-000000000000000000000000000000000000"
+  },
+  "nodeGroups": [],
+  "id": "WORKFLOW_TEMPLATE_ID",
+  "tags": []
+}
